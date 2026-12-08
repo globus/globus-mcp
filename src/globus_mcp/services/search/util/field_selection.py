@@ -29,7 +29,7 @@ OnlyFields = Annotated[
     Field(
         min_length=1,
         description=(
-            "Optionally limit each result to these fields, to keep responses small."
+            "Optionally limit each result `content` to these fields, to keep responses small."
             " Syntax: Dotted paths into nested objects, eg `dc.titles.title`; `*` is wildcard,"
             " eg `dc.*`. Selecting an object returns everything under it. Paths that match"
             " nothing are ignored, so an entry with none of these fields comes back empty: "
