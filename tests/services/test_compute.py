@@ -16,7 +16,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from globus_mcp.context import GlobusContext
 from globus_mcp.server import service_registry
 from globus_mcp.services.compute.client import get_compute_client
-from globus_mcp.services.compute.registry import register_compute
+from globus_mcp.services.compute.registry import COMPUTE_TOOL_ANNOTATIONS, register_compute
 from globus_mcp.services.compute.tools import (
     _SHELL_FUNCTION_TEMPLATE,
     ALL_COMPUTE_TOOLS,
@@ -295,3 +295,18 @@ def test_globus_compute_get_task_status_deserialization_error(mock_ctx: Mock, mo
     mock_client.fx_serializer.deserialize.side_effect = Exception
     with pytest.raises(ToolError, match="Unable to deserialize result"):
         globus_compute_get_task_status(task_id=res_data["task_id"], ctx=mock_ctx)
+
+
+def test_register_compute_with_annotations():
+    """Every tool says whether it only reads, so clients can ask before a change."""
+    mcp = Mock(spec=MCPServer)
+    register_compute(mcp)
+    for call in mcp.add_tool.call_args_list:
+        annotations = call.kwargs["annotations"]
+        assert annotations is COMPUTE_TOOL_ANNOTATIONS[call.args[0]]
+        assert annotations.title
+        assert annotations.read_only_hint is not None
+        assert annotations.destructive_hint is not None
+        if annotations.read_only_hint:
+            assert annotations.destructive_hint is False
+    assert set(COMPUTE_TOOL_ANNOTATIONS) == set(ALL_COMPUTE_TOOLS)
