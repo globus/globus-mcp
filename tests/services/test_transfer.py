@@ -111,6 +111,22 @@ def test_handle_gare_consent_required(mock_client: Mock):
         assert scope in added_scopes
 
 
+def test_handle_gare_consent_required_without_scopes(mock_client: Mock):
+    error = GlobusAPIError(r=MagicMock())
+    error.http_status = HTTPStatus.FORBIDDEN
+    error.code = "ConsentRequired"
+    error.info.consent_required = Mock(required_scopes=None)
+
+    mock_client.some_method = Mock()
+    mock_client.some_method.side_effect = error
+    mock_client.some_method.__self__ = mock_client
+
+    with pytest.raises(GlobusAPIError):
+        _handle_gare(mock_client.some_method)
+    mock_client.some_method.assert_called_once()
+    mock_client.add_app_scope.assert_not_called()
+
+
 def test_handle_gare_unexpected_error(mock_client: Mock):
     error = GlobusAPIError(r=MagicMock())
     error.http_status = HTTPStatus.INTERNAL_SERVER_ERROR

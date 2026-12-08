@@ -31,6 +31,8 @@ def _handle_gare(
     except globus_sdk.GlobusAPIError as e:
         if e.http_status == HTTPStatus.FORBIDDEN and e.code == "ConsentRequired":
             scopes = e.info.consent_required.required_scopes
+            if not scopes:
+                raise
             for scope in scopes:
                 client.add_app_scope(scope)
             return client_method(*args, **kwargs)
