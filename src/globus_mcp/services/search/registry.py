@@ -1,8 +1,24 @@
 from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
 
 from globus_mcp.services.search.tools import ALL_SEARCH_TOOLS
+from globus_mcp.services.search.tools.index_show import globus_search_show_index_description
+from globus_mcp.services.search.tools.query import globus_search_query
+from globus_mcp.services.search.tools.subject_show import globus_search_get_item
+
+# What each tool does, for clients that ask the user before a change. Each one
+# reads from Globus Search and nothing else.
+_READ = {"read_only_hint": True, "destructive_hint": False, "open_world_hint": False}
+
+SEARCH_TOOL_ANNOTATIONS = {
+    globus_search_show_index_description: ToolAnnotations(
+        title="Show a Globus Search index", **_READ
+    ),
+    globus_search_query: ToolAnnotations(title="Query a Globus Search index", **_READ),
+    globus_search_get_item: ToolAnnotations(title="Show a Globus Search entry", **_READ),
+}
 
 
 def register_search(mcp: MCPServer) -> None:
     for tool in ALL_SEARCH_TOOLS:
-        mcp.add_tool(tool)
+        mcp.add_tool(tool, annotations=SEARCH_TOOL_ANNOTATIONS[tool])
