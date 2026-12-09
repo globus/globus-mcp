@@ -7,13 +7,19 @@ from typing import Annotated
 import globus_sdk
 from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from globus_mcp.context import GlobusContext
 from globus_mcp.services.search.client import get_search_client
 from globus_mcp.services.search.schemas.gsearchindex import SearchIndex
+from globus_mcp.tool import tool
 
 
+@tool(
+    title="Show Search Index",
+    annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
+)
 def globus_search_show_index_description(
     index_id: Annotated[str, Field(description="UUID of the search index")],
     *,

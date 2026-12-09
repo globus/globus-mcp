@@ -7,6 +7,7 @@ from typing import Annotated, Any
 import globus_sdk
 from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
 
 from globus_mcp.context import GlobusContext
@@ -18,6 +19,7 @@ from globus_mcp.services.search.schemas.gsearchresult import (
     GSearchResult,
 )
 from globus_mcp.services.search.util.field_selection import OnlyFields, format_subject
+from globus_mcp.tool import tool
 
 
 def _dump(items: list[BaseModel] | None) -> list[dict[str, Any]] | None:
@@ -77,6 +79,10 @@ def _format_query_response(
     )
 
 
+@tool(
+    title="Query Search Index",
+    annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
+)
 def globus_search_query(
     index_id: Annotated[str, Field(description="ID of the search index to query")],
     q: Annotated[
