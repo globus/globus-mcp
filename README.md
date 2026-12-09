@@ -6,6 +6,7 @@ with [Globus](https://www.globus.org/) services.
 ## Supported Tools
 
 ### [Globus Transfer](https://docs.globus.org/api/transfer/)
+These tools are gated by `--services transfer`.
 
 - `globus_transfer_list_endpoints_and_collections` - List endpoints and collections the user has
 access to
@@ -15,7 +16,15 @@ and collections that are visible to the user
 - `globus_transfer_get_task_events` - Get a list of task events
 - `globus_transfer_list_directory` - List contents of a directory on a collection
 
+### [Globus Search](https://docs.globus.org/api/search/)
+These tools are gated by `--services search`.
+
+- `globus_search_show_index_description` — Fetch metadata for a single Globus Search index. List mode is not presently supported.
+- `globus_search_query` — query an index. Supports all search options: filters, facets, boosts, sort. Optional control of what fields are returned.
+- `globus_search_get_item` - Fetch one known subject ID from a given search index. Optional control of what fields are returned.
+
 ### [Globus Compute](https://docs.globus.org/compute/)
+These tools are gated by `--services compute`.
 
 - `globus_compute_list_endpoints` - List endpoints that the user has access to
 - `globus_compute_register_python_function` - Register a Python function
@@ -41,7 +50,7 @@ The following configuration is compatible with most LLM applications that suppor
 
 ### Limiting Tool Registration
 
-By default, the Globus MCP server registers tools for every service. To register tools for only
+By default, the Globus MCP server registers tools for the most common services. To register tools for only
 specific services, use the `--services` command-line flag:
 
 ```json
@@ -52,7 +61,8 @@ specific services, use the `--services` command-line flag:
       "args": [
         "globus-mcp",
         "--services",
-        "compute"
+        "transfer",
+        "search"
       ]
     }
   }
