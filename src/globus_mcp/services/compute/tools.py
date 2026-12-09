@@ -82,7 +82,7 @@ def globus_compute_register_python_function(
 ) -> ComputeFunctionRegisterResponse:
     """Register a Python function with Globus Compute.
 
-    Use globus_compute_submit_task to run the registered Python function on an endpoint.
+    Use `globus_compute_submit_task` to run the registered Python function on an endpoint.
     """
     client = get_compute_client(ctx)
 
@@ -157,7 +157,7 @@ def globus_compute_register_shell_command(
 ) -> ComputeFunctionRegisterResponse:
     """Register a shell command function with Globus Compute.
 
-    Use globus_compute_submit_task to run the registered shell command on an endpoint.
+    Use `globus_compute_submit_task` to run the registered shell command on an endpoint.
     """
     client = get_compute_client(ctx)
 
@@ -201,7 +201,7 @@ def globus_compute_submit_task(
 ) -> ComputeSubmitResponse:
     """Submit a function execution task to a Globus Compute endpoint.
 
-    Use globus_compute_get_task_status to monitor progress and retrieve results.
+    Use `globus_compute_get_task_status` to monitor progress and retrieve results.
     """
     client = get_compute_client(ctx)
 

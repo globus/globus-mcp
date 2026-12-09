@@ -136,7 +136,7 @@ def globus_search_query(
         always sample a few records first, then use the `only_fields` option to restrict
         result payload for all routine queries.
 
-    See `globus_search_get_item` for single-item retrieval.
+    Use `globus_search_get_item` for single-item retrieval.
     """
     # Syntax ref: https://docs.globus.org/api/search/reference/post_query/
     client = get_search_client(ctx)
