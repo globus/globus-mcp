@@ -6,6 +6,7 @@ from mcp.server.mcpserver import MCPServer
 from globus_mcp.context import lifespan
 from globus_mcp.services.auth.tools import globus_auth_userinfo
 from globus_mcp.services.compute.registry import register_compute
+from globus_mcp.services.search.registry import register_search
 from globus_mcp.services.transfer.registry import register_transfer
 
 SERVER_INSTRUCTIONS = """\
@@ -27,9 +28,11 @@ mcp = MCPServer(
 
 service_registry = {
     "compute": register_compute,
+    "search": register_search,
     "transfer": register_transfer,
 }
 services = list(service_registry.keys())
+DEFAULT_SERVICES = ("transfer", "search", "compute")  # may disable compute by default in future
 
 
 def parse_arguments() -> argparse.Namespace:
@@ -38,8 +41,12 @@ def parse_arguments() -> argparse.Namespace:
         "--services",
         nargs="+",
         choices=services,
-        default=services,
-        help="Globus services to install tools for. Defaults to all services.",
+        default=DEFAULT_SERVICES,
+        metavar="SERVICE",
+        help=(
+            f"Globus services to install tools for. Choices: {{{', '.join(services)}}}."
+            f" Defaults to: '{' '.join(DEFAULT_SERVICES)}'."
+        ),
     )
     return parser.parse_args()
 
