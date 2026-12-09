@@ -12,7 +12,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from globus_mcp.context import GlobusContext
 from globus_mcp.server import service_registry
 from globus_mcp.services.transfer.client import get_transfer_client
-from globus_mcp.services.transfer.registry import TRANSFER_TOOL_ANNOTATIONS, register_transfer
+from globus_mcp.services.transfer.registry import TRANSFER_TOOLS, register_transfer
 from globus_mcp.services.transfer.tools import (
     ALL_TRANSFER_TOOLS,
     _format_search_response,
@@ -391,16 +391,20 @@ def test_globus_transfer_list_directory_api_error(mock_ctx: Mock, mock_client: M
         )
 
 
-def test_register_transfer_with_annotations():
-    """Every tool says whether it only reads, so clients can ask before a change."""
+def test_register_transfer_with_titles_and_annotations():
+    """Every tool has a title and says whether it only reads, so clients can ask before a change."""
     mcp = Mock(spec=MCPServer)
     register_transfer(mcp)
+    registered = {call.args[0] for call in mcp.add_tool.call_args_list}
+    assert registered == set(ALL_TRANSFER_TOOLS) == set(TRANSFER_TOOLS)
     for call in mcp.add_tool.call_args_list:
-        annotations = call.kwargs["annotations"]
-        assert annotations is TRANSFER_TOOL_ANNOTATIONS[call.args[0]]
-        assert annotations.title
+        title, annotations = TRANSFER_TOOLS[call.args[0]]
+        assert call.kwargs == {"title": title, "annotations": annotations}
+        assert title
+        assert annotations.title is None
         assert annotations.read_only_hint is not None
-        assert annotations.destructive_hint is not None
         if annotations.read_only_hint:
-            assert annotations.destructive_hint is False
-    assert set(TRANSFER_TOOL_ANNOTATIONS) == set(ALL_TRANSFER_TOOLS)
+            # Reads return what other people wrote, so none claims a closed world.
+            assert annotations.open_world_hint is None
+        else:
+            assert annotations.destructive_hint is not None
