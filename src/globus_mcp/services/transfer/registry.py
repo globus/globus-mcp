@@ -10,9 +10,9 @@ from globus_mcp.services.transfer.tools import (
     globus_transfer_submit_task,
 )
 
-# What each tool does, for clients that ask the user before a change. Listing
-# and transfers reach storage that other institutions run, so they are left
-# open-world, as the MCP default has it.
+# What each tool does, for clients that ask the user before a change. The
+# collections, folders and task events they return come from endpoints that
+# other institutions run, so they are left open-world, as the MCP default has it.
 _READ = {"read_only_hint": True, "destructive_hint": False}
 
 TRANSFER_TOOL_ANNOTATIONS = {

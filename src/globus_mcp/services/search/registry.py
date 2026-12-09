@@ -7,8 +7,9 @@ from globus_mcp.services.search.tools.query import globus_search_query
 from globus_mcp.services.search.tools.subject_show import globus_search_get_item
 
 # What each tool does, for clients that ask the user before a change. Each one
-# reads from Globus Search and nothing else.
-_READ = {"read_only_hint": True, "destructive_hint": False, "open_world_hint": False}
+# only reads from Globus Search. Indexes and their entries are written by anyone
+# who creates one, so the tools keep MCP's open-world default.
+_READ = {"read_only_hint": True, "destructive_hint": False}
 
 SEARCH_TOOL_ANNOTATIONS = {
     globus_search_show_index_description: ToolAnnotations(
