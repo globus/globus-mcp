@@ -31,7 +31,7 @@ service_registry = {
     "transfer": register_transfer,
 }
 services = list(service_registry.keys())
-DEFAULT_SERVICES = ("transfer", "search", "compute")  # may disable compute by default in future
+DEFAULT_SERVICES = ("transfer", "search")
 
 
 def parse_arguments() -> argparse.Namespace:
