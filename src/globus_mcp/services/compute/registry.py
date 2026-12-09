@@ -11,8 +11,9 @@ from globus_mcp.services.compute.tools import (
 )
 
 # What each tool does, for clients that ask the user before a change. Endpoints
-# and task results can come from other people's endpoints and code, so the reads
-# keep MCP's open-world default. Registering only writes to Globus Compute.
+# can be run by other people, and a task's result is whatever its code returned,
+# so the reads keep MCP's open-world default. Registering only writes to Globus
+# Compute.
 _READ = ToolAnnotations(read_only_hint=True, destructive_hint=False)
 _REGISTER = ToolAnnotations(
     read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=False
@@ -34,7 +35,6 @@ COMPUTE_TOOLS = {
             read_only_hint=False,
             destructive_hint=True,
             idempotent_hint=False,
-            open_world_hint=True,
         ),
     ),
 }

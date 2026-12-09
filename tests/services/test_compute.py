@@ -2,7 +2,7 @@ import random
 import sys
 import uuid
 from typing import Any
-from unittest.mock import MagicMock, Mock, patch
+from unittest.mock import MagicMock, Mock, create_autospec, patch
 
 import pytest
 from globus_compute_sdk import Client
@@ -45,7 +45,7 @@ def test_compute_in_service_registry():
 
 
 def test_register_compute():
-    mcp = Mock(spec=MCPServer)
+    mcp = create_autospec(MCPServer, instance=True)
     register_compute(mcp)
     registered = [c[0][0] for c in mcp.add_tool.call_args_list]
     for tool in ALL_COMPUTE_TOOLS:
@@ -299,7 +299,7 @@ def test_globus_compute_get_task_status_deserialization_error(mock_ctx: Mock, mo
 
 def test_register_compute_with_titles_and_annotations():
     """Every tool has a title and says whether it only reads, so clients can ask before a change."""
-    mcp = Mock(spec=MCPServer)
+    mcp = create_autospec(MCPServer, instance=True)
     register_compute(mcp)
     registered = {call.args[0] for call in mcp.add_tool.call_args_list}
     assert registered == set(ALL_COMPUTE_TOOLS) == set(COMPUTE_TOOLS)
@@ -314,3 +314,14 @@ def test_register_compute_with_titles_and_annotations():
             assert annotations.open_world_hint is None
         else:
             assert annotations.destructive_hint is not None
+    # Registering only adds to Globus Compute, and each call gives a new ID.
+    for tool in (globus_compute_register_python_function, globus_compute_register_shell_command):
+        _, register = COMPUTE_TOOLS[tool]
+        assert register.destructive_hint is False
+        assert register.idempotent_hint is False
+        assert register.open_world_hint is False
+    # A task runs code that can do anything, on an endpoint that may be anyone's.
+    _, submit = COMPUTE_TOOLS[globus_compute_submit_task]
+    assert submit.destructive_hint is True
+    assert submit.idempotent_hint is False
+    assert submit.open_world_hint is None
