@@ -76,7 +76,10 @@ def globus_compute_register_python_function(
     public: Annotated[
         bool,
         Field(
-            description="Makes the function source visible and runnable by any Globus user; only set when the user explicitly asks"
+            description=(
+                "Makes the function source visible and runnable by any Globus user; "
+                "only set when the user explicitly asks"
+            )
         ),
     ] = False,
     *,
@@ -153,7 +156,10 @@ def globus_compute_register_shell_command(
     public: Annotated[
         bool,
         Field(
-            description="Makes the function source visible and runnable by any Globus user; only set when the user explicitly asks"
+            description=(
+                "Makes the function source visible and runnable by any Globus user; "
+                "only set when the user explicitly asks"
+            )
         ),
     ] = False,
     *,
