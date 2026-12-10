@@ -55,3 +55,25 @@ async def test_all_service_tools_advertise_title_and_annotations(service: str):
         assert t.title, f"{t.name} has no title"
         assert t.annotations is not None, f"{t.name} has no annotations"
         assert t.annotations.read_only_hint is not None, f"{t.name} has no read_only_hint"
+
+
+def _expected_tool_name(title: str) -> str:
+    """``"Transfer: List Directory"`` -> ``"globus_transfer_list_directory"``."""
+    service, _, action = title.partition(": ")
+    return "_".join(["globus", service, *action.split()]).lower()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("service", sorted(service_registry))
+async def test_all_service_tool_names_follow_title_pattern(service: str):
+    """Tool names are ``globus_<service>_<verb>_<object>``, mirroring the
+    ``"<Service>: <Verb> <Object>"`` title."""
+    mcp = MCPServer("test")
+    service_registry[service](mcp)
+
+    tools = await mcp.list_tools()
+    assert tools
+    for t in tools:
+        assert t.title
+        assert t.title.lower().startswith(f"{service}: "), f"{t.title!r} lacks '{service}:' prefix"
+        assert t.name == _expected_tool_name(t.title), f"{t.name} does not match title {t.title!r}"

@@ -17,9 +17,9 @@ from globus_mcp.services.transfer.tools import (
     ALL_TRANSFER_TOOLS,
     _format_search_response,
     _handle_gare,
-    globus_transfer_get_task_events,
     globus_transfer_list_directory,
     globus_transfer_list_endpoints_and_collections,
+    globus_transfer_list_task_events,
     globus_transfer_search_endpoints_and_collections,
     globus_transfer_submit_task,
 )
@@ -290,7 +290,7 @@ def test_globus_transfer_submit_task_api_error(
         )
 
 
-def test_globus_transfer_get_task_events(mock_ctx: Mock, mock_client: Mock):
+def test_globus_transfer_list_task_events(mock_ctx: Mock, mock_client: Mock):
     task_id = str(uuid.uuid4())
 
     res_data: dict[str, Any] = {
@@ -310,7 +310,7 @@ def test_globus_transfer_get_task_events(mock_ctx: Mock, mock_client: Mock):
         )
     mock_client.task_event_list.return_value = res_data
 
-    res = globus_transfer_get_task_events(
+    res = globus_transfer_list_task_events(
         task_id=task_id, limit=res_data["limit"], offset=res_data["offset"], ctx=mock_ctx
     )
 
@@ -328,10 +328,12 @@ def test_globus_transfer_get_task_events(mock_ctx: Mock, mock_client: Mock):
         assert event.time == event_data["time"]
 
 
-def test_globus_transfer_get_task_events_api_error(mock_ctx: Mock, mock_client: Mock):
+def test_globus_transfer_list_task_events_api_error(mock_ctx: Mock, mock_client: Mock):
     mock_client.task_event_list.side_effect = GlobusAPIError(r=MagicMock())
     with pytest.raises(ToolError, match="Failed to get task events"):
-        globus_transfer_get_task_events(task_id=str(uuid.uuid4()), limit=10, offset=0, ctx=mock_ctx)
+        globus_transfer_list_task_events(
+            task_id=str(uuid.uuid4()), limit=10, offset=0, ctx=mock_ctx
+        )
 
 
 def test_globus_transfer_list_directory(mock_ctx: Mock, mock_client: Mock):
