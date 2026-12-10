@@ -4,7 +4,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from globus_mcp.services.search.schemas.gsearchrequest import TermsFacet
 from globus_mcp.services.search.schemas.gsearchresult import GSearchResult
-from globus_mcp.services.search.tools.query import globus_search_query
+from globus_mcp.services.search.tools.query import globus_search_query_index
 from tests.utils import load_fixture, make_ctx
 
 INDEX_ID = "00000000-0000-0000-0000-000000000000"
@@ -25,7 +25,9 @@ def _register(fixture: str, *, status: int = 200) -> None:
 def test_query(search_client):
     _register("query.json")
 
-    res = globus_search_query(INDEX_ID, q="*", limit=3, ctx=make_ctx(search_client=search_client))
+    res = globus_search_query_index(
+        INDEX_ID, q="*", limit=3, ctx=make_ctx(search_client=search_client)
+    )
 
     assert isinstance(res, GSearchResult)
     assert res.total == 1565402
@@ -46,7 +48,7 @@ def test_query(search_client):
 def test_query_only_fields(search_client):
     _register("query.json")
 
-    res = globus_search_query(
+    res = globus_search_query_index(
         INDEX_ID,
         q="*",
         only_fields=["publisher.name", "titles.title"],
@@ -70,7 +72,7 @@ def test_query_index_not_found(search_client):
     _register("query_404_index.json", status=404)
 
     with pytest.raises(ToolError, match=r"Search query failed") as exc_info:
-        globus_search_query(INDEX_ID, q="*", ctx=make_ctx(search_client=search_client))
+        globus_search_query_index(INDEX_ID, q="*", ctx=make_ctx(search_client=search_client))
 
     assert "NotFound.NoSuchIndex" in str(exc_info.value)
     assert "There is no search index named" in str(exc_info.value)
@@ -79,7 +81,7 @@ def test_query_index_not_found(search_client):
 def test_query_with_facets(search_client):
     _register("query_with_facets.json")
 
-    res = globus_search_query(
+    res = globus_search_query_index(
         INDEX_ID,
         q="*",
         facets=[

@@ -3,7 +3,7 @@ from globus_sdk.testing import RegisteredResponse, load_response
 from mcp.server.mcpserver.exceptions import ToolError
 
 from globus_mcp.services.search.schemas.gsearchindex import SearchIndex
-from globus_mcp.services.search.tools.index_show import globus_search_show_index_description
+from globus_mcp.services.search.tools.index_show import globus_search_get_index
 from tests.utils import load_fixture, make_ctx
 
 INDEX_ID = "00000000-0000-0000-0000-000000000000"
@@ -24,7 +24,7 @@ def _register(fixture: str, *, status: int = 200) -> None:
 def test_show_index(search_client):
     _register("index_show.json")
 
-    res = globus_search_show_index_description(INDEX_ID, ctx=make_ctx(search_client=search_client))
+    res = globus_search_get_index(INDEX_ID, ctx=make_ctx(search_client=search_client))
 
     assert isinstance(res, SearchIndex)
     assert res.index_id == "00000000-0000-0000-0000-000000000000"
@@ -41,7 +41,7 @@ def test_show_index_not_found(search_client):
     _register("index_show_404.json", status=404)
 
     with pytest.raises(ToolError, match=r"Failed to get details for search index") as exc_info:
-        globus_search_show_index_description(INDEX_ID, ctx=make_ctx(search_client=search_client))
+        globus_search_get_index(INDEX_ID, ctx=make_ctx(search_client=search_client))
 
     assert INDEX_ID in str(exc_info.value)
     assert "NotFound.NoSuchIndex" in str(exc_info.value)

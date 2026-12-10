@@ -34,7 +34,7 @@ def globus_search_get_item(
     Search payloads may be big. To avoid overwhelming LLM context, use
         the `only_fields` option to restrict the result payload whenever possible.
 
-    Use `globus_search_query` for bulk queries and aggregations.
+    Use `globus_search_query_index` for bulk queries and aggregations.
     """
     client = get_search_client(ctx)
 

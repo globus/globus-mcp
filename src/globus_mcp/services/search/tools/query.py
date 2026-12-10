@@ -83,7 +83,7 @@ def _format_query_response(
     title="Search: Query Index",
     annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
 )
-def globus_search_query(
+def globus_search_query_index(
     index_id: Annotated[str, Field(description="ID of the search index to query")],
     q: Annotated[
         str | None,

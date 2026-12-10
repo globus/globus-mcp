@@ -20,7 +20,7 @@ from globus_mcp.tool import tool
     title="Search: Get Index",
     annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
 )
-def globus_search_show_index_description(
+def globus_search_get_index(
     index_id: Annotated[str, Field(description="UUID of the search index")],
     *,
     ctx: Context[GlobusContext],

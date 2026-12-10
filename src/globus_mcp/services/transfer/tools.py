@@ -141,7 +141,7 @@ def globus_transfer_search_endpoints_and_collections(
 
 
 @tool(
-    title="Transfer: Submit Transfer Task",
+    title="Transfer: Submit Task",
     annotations=ToolAnnotations(
         read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
     ),
@@ -167,7 +167,7 @@ def globus_transfer_submit_task(
 ) -> TransferSubmitResponse:
     """Submit a transfer task between two Globus Transfer collections.
 
-    Use globus_transfer_get_task_events to monitor the task's progress.
+    Use globus_transfer_list_task_events to monitor the task's progress.
     """
     client = get_transfer_client(ctx)
 
@@ -190,7 +190,7 @@ def globus_transfer_submit_task(
     title="Transfer: List Task Events",
     annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
 )
-def globus_transfer_get_task_events(
+def globus_transfer_list_task_events(
     task_id: Annotated[str, Field(description="ID of the task")],
     limit: Annotated[int, Field(le=1_000, description="Maximum number of results to return.")] = 10,
     offset: Annotated[int, Field(description="Zero based offset into the result set.")] = 0,
@@ -264,6 +264,6 @@ ALL_TRANSFER_TOOLS: list[Callable[..., Any]] = [
     globus_transfer_search_endpoints_and_collections,
     globus_transfer_list_endpoints_and_collections,
     globus_transfer_submit_task,
-    globus_transfer_get_task_events,
+    globus_transfer_list_task_events,
     globus_transfer_list_directory,
 ]

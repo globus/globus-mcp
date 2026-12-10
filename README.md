@@ -6,24 +6,27 @@ with [Globus](https://www.globus.org/) services.
 ## Supported Tools
 
 ### [Globus Transfer](https://docs.globus.org/api/transfer/)
+
 These tools are gated by `--services transfer`.
 
 - `globus_transfer_list_endpoints_and_collections` - List endpoints and collections the user has
-access to
+  access to
 - `globus_transfer_search_endpoints_and_collections` - Use a filter string to search all endpoints
-and collections that are visible to the user
+  and collections that are visible to the user
 - `globus_transfer_submit_task` - Submit a transfer task between two collections
-- `globus_transfer_get_task_events` - Get a list of task events
+- `globus_transfer_list_task_events` - Get a list of task events
 - `globus_transfer_list_directory` - List contents of a directory on a collection
 
 ### [Globus Search](https://docs.globus.org/api/search/)
+
 These tools are gated by `--services search`.
 
-- `globus_search_show_index_description` — Fetch metadata for a single Globus Search index. List mode is not presently supported.
-- `globus_search_query` — query an index. Supports all search options: filters, facets, boosts, sort. Optional control of what fields are returned.
+- `globus_search_get_index` — Fetch metadata for a single Globus Search index. List mode is not presently supported.
+- `globus_search_query_index` — query an index. Supports all search options: filters, facets, boosts, sort. Optional control of what fields are returned.
 - `globus_search_get_item` - Fetch one known subject ID from a given search index. Optional control of what fields are returned.
 
 ### [Globus Compute](https://docs.globus.org/compute/)
+
 These tools are gated by `--services compute`.
 
 - `globus_compute_list_endpoints` - List endpoints that the user has access to
@@ -58,12 +61,7 @@ specific services, use the `--services` command-line flag:
   "mcpServers": {
     "globus-mcp": {
       "command": "uvx",
-      "args": [
-        "globus-mcp",
-        "--services",
-        "transfer",
-        "search"
-      ]
+      "args": ["globus-mcp", "--services", "transfer", "search"]
     }
   }
 }
@@ -89,3 +87,8 @@ credentials via the `GLOBUS_CLIENT_ID` and `GLOBUS_CLIENT_SECRET` environment va
   }
 }
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and the conventions for adding
+tools.
