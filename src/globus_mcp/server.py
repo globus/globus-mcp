@@ -8,11 +8,20 @@ from globus_mcp.services.compute.registry import register_compute
 from globus_mcp.services.search.registry import register_search
 from globus_mcp.services.transfer.registry import register_transfer
 
-SERVER_INSTRUCTIONS = """\
+service_registry = {
+    "compute": register_compute,
+    "search": register_search,
+    "transfer": register_transfer,
+}
+services = list(service_registry.keys())
+DEFAULT_SERVICES = ("transfer", "search")
+
+SERVER_INSTRUCTIONS = f"""\
 Use the Globus data platform to move, discover, and analyze scientific datasets.
 
 NOTE: this MCP server only exposes the tools specified in server configuration. If you need a \
-feature that is not provided, ask the user to enable it. \
+feature that is not provided, ask the user to enable it. Optional services: {",".join(services)}. \
+
 NOTE: Globus Transfer collections may sometimes be referred to as "endpoints", "shares", \
 or "shared endpoints" for historical reasons."""
 
@@ -23,15 +32,6 @@ mcp = MCPServer(
     instructions=SERVER_INSTRUCTIONS,
     description="Globus: Automation for the research lifecycle",
 )
-
-
-service_registry = {
-    "compute": register_compute,
-    "search": register_search,
-    "transfer": register_transfer,
-}
-services = list(service_registry.keys())
-DEFAULT_SERVICES = ("transfer", "search", "compute")  # may disable compute by default in future
 
 
 def parse_arguments() -> argparse.Namespace:

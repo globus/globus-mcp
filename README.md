@@ -24,7 +24,7 @@ These tools are gated by `--services search`.
 - `globus_search_get_item` - Fetch one known subject ID from a given search index. Optional control of what fields are returned.
 
 ### [Globus Compute](https://docs.globus.org/compute/)
-These tools are gated by `--services compute`.
+These tools are gated by `--services compute`. They are disabled by default.
 
 - `globus_compute_list_endpoints` - List endpoints that the user has access to
 - `globus_compute_register_python_function` - Register a Python function
