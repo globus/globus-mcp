@@ -60,7 +60,7 @@ def _format_search_response(res: globus_sdk.IterableTransferResponse) -> Transfe
 
 
 @tool(
-    title="List Endpoints and Collections",
+    title="Transfer: List Endpoints and Collections",
     annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
 )
 def globus_transfer_list_endpoints_and_collections(
@@ -109,7 +109,7 @@ def globus_transfer_list_endpoints_and_collections(
 
 
 @tool(
-    title="Search Endpoints and Collections",
+    title="Transfer: Search Endpoints and Collections",
     annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
 )
 def globus_transfer_search_endpoints_and_collections(
@@ -141,7 +141,7 @@ def globus_transfer_search_endpoints_and_collections(
 
 
 @tool(
-    title="Submit Transfer Task",
+    title="Transfer: Submit Transfer Task",
     annotations=ToolAnnotations(
         read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
     ),
@@ -187,7 +187,7 @@ def globus_transfer_submit_task(
 
 
 @tool(
-    title="Get Transfer Task Events",
+    title="Transfer: List Task Events",
     annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
 )
 def globus_transfer_get_task_events(
@@ -222,7 +222,7 @@ def globus_transfer_get_task_events(
 
 
 @tool(
-    title="List Directory (ls)",
+    title="Transfer: List Directory",
     annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
 )
 def globus_transfer_list_directory(

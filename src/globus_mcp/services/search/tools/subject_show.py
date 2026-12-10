@@ -18,7 +18,7 @@ from globus_mcp.tool import tool
 
 
 @tool(
-    title="Get Search Item",
+    title="Search: Get Item",
     annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
 )
 def globus_search_get_item(

@@ -80,7 +80,7 @@ def _format_query_response(
 
 
 @tool(
-    title="Query Search Index",
+    title="Search: Query Index",
     annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
 )
 def globus_search_query(

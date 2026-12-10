@@ -21,7 +21,7 @@ from globus_mcp.tool import tool
 
 
 @tool(
-    title="List Compute Endpoints",
+    title="Compute: List Endpoints",
     annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
 )
 def globus_compute_list_endpoints(
@@ -61,7 +61,7 @@ def globus_compute_list_endpoints(
 
 
 @tool(
-    title="Register Python Function",
+    title="Compute: Register Python Function",
     annotations=ToolAnnotations(
         read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
     ),
@@ -130,7 +130,7 @@ def {function_name}(*args, **kwargs):
 
 
 @tool(
-    title="Register Shell Command",
+    title="Compute: Register Shell Command",
     annotations=ToolAnnotations(
         read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
     ),
@@ -190,7 +190,7 @@ def globus_compute_register_shell_command(
 
 
 @tool(
-    title="Submit Compute Task",
+    title="Compute: Submit Task",
     annotations=ToolAnnotations(
         read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
     ),
@@ -228,7 +228,7 @@ def globus_compute_submit_task(
 
 
 @tool(
-    title="Get Compute Task Status",
+    title="Compute: Get Task Status",
     annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
 )
 def globus_compute_get_task_status(

@@ -17,7 +17,7 @@ from globus_mcp.tool import tool
 
 
 @tool(
-    title="Show Search Index",
+    title="Search: Get Index",
     annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
 )
 def globus_search_show_index_description(
