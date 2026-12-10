@@ -63,7 +63,7 @@ def globus_compute_list_endpoints(
 @tool(
     title="Register Python Function",
     annotations=ToolAnnotations(
-        read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True
+        read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
     ),
 )
 def globus_compute_register_python_function(
@@ -75,7 +75,9 @@ def globus_compute_register_python_function(
     ] = None,
     public: Annotated[
         bool,
-        Field(description="Indicates whether the Python function can be used by others"),
+        Field(
+            description="Makes the function source visible and runnable by any Globus user; only set when the user explicitly asks"
+        ),
     ] = False,
     *,
     ctx: Context[GlobusContext],
@@ -127,7 +129,7 @@ def {function_name}(*args, **kwargs):
 @tool(
     title="Register Shell Command",
     annotations=ToolAnnotations(
-        read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True
+        read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
     ),
 )
 def globus_compute_register_shell_command(
@@ -150,7 +152,9 @@ def globus_compute_register_shell_command(
     ] = None,
     public: Annotated[
         bool,
-        Field(description="Indicates whether the shell command can be used by others"),
+        Field(
+            description="Makes the function source visible and runnable by any Globus user; only set when the user explicitly asks"
+        ),
     ] = False,
     *,
     ctx: Context[GlobusContext],
