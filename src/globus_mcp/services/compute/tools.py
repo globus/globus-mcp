@@ -6,6 +6,7 @@ from globus_compute_sdk.serialize import JSONData
 from globus_compute_sdk.serialize.facade import validate_strategylike
 from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from globus_mcp.context import GlobusContext
@@ -16,8 +17,13 @@ from globus_mcp.services.compute.schemas import (
     ComputeSubmitResponse,
     ComputeTask,
 )
+from globus_mcp.tool import tool
 
 
+@tool(
+    title="Compute: List Endpoints",
+    annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
+)
 def globus_compute_list_endpoints(
     role: Annotated[
         Literal["any", "owner"],
@@ -54,6 +60,12 @@ def globus_compute_list_endpoints(
     return endpoints
 
 
+@tool(
+    title="Compute: Register Python Function",
+    annotations=ToolAnnotations(
+        read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
+    ),
+)
 def globus_compute_register_python_function(
     function_code: Annotated[str, Field(description="The text of the Python function source code")],
     function_name: Annotated[str, Field(description="The name of the Python function")],
@@ -63,14 +75,19 @@ def globus_compute_register_python_function(
     ] = None,
     public: Annotated[
         bool,
-        Field(description="Indicates whether the Python function can be used by others"),
+        Field(
+            description=(
+                "Makes the function source visible and runnable by any Globus user; "
+                "only set when the user explicitly asks"
+            )
+        ),
     ] = False,
     *,
     ctx: Context[GlobusContext],
 ) -> ComputeFunctionRegisterResponse:
     """Register a Python function with Globus Compute.
 
-    Use globus_compute_submit_task to run the registered Python function on an endpoint.
+    Use `globus_compute_submit_task` to run the registered Python function on an endpoint.
     """
     client = get_compute_client(ctx)
 
@@ -112,6 +129,12 @@ def {function_name}(*args, **kwargs):
 """
 
 
+@tool(
+    title="Compute: Register Shell Command",
+    annotations=ToolAnnotations(
+        read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
+    ),
+)
 def globus_compute_register_shell_command(
     command: Annotated[
         str,
@@ -132,14 +155,19 @@ def globus_compute_register_shell_command(
     ] = None,
     public: Annotated[
         bool,
-        Field(description="Indicates whether the shell command can be used by others"),
+        Field(
+            description=(
+                "Makes the function source visible and runnable by any Globus user; "
+                "only set when the user explicitly asks"
+            )
+        ),
     ] = False,
     *,
     ctx: Context[GlobusContext],
 ) -> ComputeFunctionRegisterResponse:
     """Register a shell command function with Globus Compute.
 
-    Use globus_compute_submit_task to run the registered shell command on an endpoint.
+    Use `globus_compute_submit_task` to run the registered shell command on an endpoint.
     """
     client = get_compute_client(ctx)
 
@@ -161,6 +189,12 @@ def globus_compute_register_shell_command(
     return ComputeFunctionRegisterResponse(function_id=function_id)
 
 
+@tool(
+    title="Compute: Submit Task",
+    annotations=ToolAnnotations(
+        read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
+    ),
+)
 def globus_compute_submit_task(
     endpoint_id: Annotated[
         str, Field(description="ID of the endpoint that will execute the function")
@@ -177,7 +211,7 @@ def globus_compute_submit_task(
 ) -> ComputeSubmitResponse:
     """Submit a function execution task to a Globus Compute endpoint.
 
-    Use globus_compute_get_task_status to monitor progress and retrieve results.
+    Use `globus_compute_get_task_status` to monitor progress and retrieve results.
     """
     client = get_compute_client(ctx)
 
@@ -193,6 +227,10 @@ def globus_compute_submit_task(
     return ComputeSubmitResponse(task_id=task_id)
 
 
+@tool(
+    title="Compute: Get Task Status",
+    annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
+)
 def globus_compute_get_task_status(
     task_id: Annotated[str, Field(description="The ID of the task")],
     ctx: Context[GlobusContext],

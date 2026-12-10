@@ -5,6 +5,7 @@ from typing import Annotated, Any, Literal
 import globus_sdk
 from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from globus_mcp.context import GlobusContext
@@ -18,6 +19,7 @@ from globus_mcp.services.transfer.schemas import (
     TransferFileList,
     TransferSubmitResponse,
 )
+from globus_mcp.tool import tool
 
 
 def _handle_gare(
@@ -57,6 +59,10 @@ def _format_search_response(res: globus_sdk.IterableTransferResponse) -> Transfe
     )
 
 
+@tool(
+    title="Transfer: List Endpoints and Collections",
+    annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
+)
 def globus_transfer_list_endpoints_and_collections(
     filter_scope: Annotated[
         Literal[
@@ -102,6 +108,10 @@ def globus_transfer_list_endpoints_and_collections(
     return _format_search_response(res)
 
 
+@tool(
+    title="Transfer: Search Endpoints and Collections",
+    annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
+)
 def globus_transfer_search_endpoints_and_collections(
     filter_fulltext: Annotated[
         str,
@@ -130,6 +140,12 @@ def globus_transfer_search_endpoints_and_collections(
     return _format_search_response(res)
 
 
+@tool(
+    title="Transfer: Submit Transfer Task",
+    annotations=ToolAnnotations(
+        read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
+    ),
+)
 def globus_transfer_submit_task(
     source_collection_id: Annotated[str, Field(description="ID of the source collection")],
     destination_collection_id: Annotated[
@@ -170,6 +186,10 @@ def globus_transfer_submit_task(
     return TransferSubmitResponse(task_id=res.data["task_id"])
 
 
+@tool(
+    title="Transfer: List Task Events",
+    annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
+)
 def globus_transfer_get_task_events(
     task_id: Annotated[str, Field(description="ID of the task")],
     limit: Annotated[int, Field(le=1_000, description="Maximum number of results to return.")] = 10,
@@ -201,6 +221,10 @@ def globus_transfer_get_task_events(
     return TransferEventList(limit=res["limit"], offset=res["offset"], data=events)
 
 
+@tool(
+    title="Transfer: List Directory",
+    annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
+)
 def globus_transfer_list_directory(
     collection_id: Annotated[str, Field(description="ID of the collection")],
     path: Annotated[str, Field(description="Path to a directory")],

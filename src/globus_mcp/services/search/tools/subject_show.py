@@ -7,14 +7,20 @@ from typing import Annotated
 import globus_sdk
 from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from globus_mcp.context import GlobusContext
 from globus_mcp.services.search.client import get_search_client
 from globus_mcp.services.search.schemas.gsearchresult import SearchSubject
 from globus_mcp.services.search.util.field_selection import OnlyFields, format_subject
+from globus_mcp.tool import tool
 
 
+@tool(
+    title="Search: Get Item",
+    annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
+)
 def globus_search_get_item(
     index_id: Annotated[str, Field(description="UUID of the search index")],
     subject_id: Annotated[str, Field(description="Subject ID")],
@@ -28,7 +34,7 @@ def globus_search_get_item(
     Search payloads may be big. To avoid overwhelming LLM context, use
         the `only_fields` option to restrict the result payload whenever possible.
 
-    See `globus_search_query` for bulk queries and aggregations.
+    Use `globus_search_query` for bulk queries and aggregations.
     """
     client = get_search_client(ctx)
 
