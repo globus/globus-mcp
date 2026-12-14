@@ -17,6 +17,7 @@ from globus_mcp.services.transfer.tools import (
     ALL_TRANSFER_TOOLS,
     _format_search_response,
     _handle_gare,
+    globus_transfer_get_task,
     globus_transfer_list_directory,
     globus_transfer_list_endpoints_and_collections,
     globus_transfer_list_task_events,
@@ -288,6 +289,102 @@ def test_globus_transfer_submit_task_api_error(
             label=random_string(),
             ctx=mock_ctx,
         )
+
+
+def _task_data(**overrides: Any) -> dict[str, Any]:
+    data: dict[str, Any] = {
+        "DATA_TYPE": "task",
+        "task_id": str(uuid.uuid4()),
+        "type": "TRANSFER",
+        "status": "ACTIVE",
+        "nice_status": "OK",
+        "nice_status_short_description": random_string(),
+        "fatal_error": None,
+        "is_paused": False,
+        "label": random_string(),
+        "source_endpoint_id": str(uuid.uuid4()),
+        "source_endpoint_display_name": random_string(),
+        "destination_endpoint_id": str(uuid.uuid4()),
+        "destination_endpoint_display_name": random_string(),
+        "request_time": "2026-01-01T00:00:00+00:00",
+        "completion_time": None,
+        "deadline": "2026-01-02T00:00:00+00:00",
+        "files": random.randint(0, 1000),
+        "directories": random.randint(0, 1000),
+        "files_transferred": random.randint(0, 1000),
+        "files_skipped": random.randint(0, 1000),
+        "subtasks_total": random.randint(0, 1000),
+        "subtasks_pending": random.randint(0, 1000),
+        "subtasks_succeeded": random.randint(0, 1000),
+        "subtasks_failed": random.randint(0, 1000),
+        "subtasks_retrying": random.randint(0, 1000),
+        "faults": random.randint(0, 1000),
+        "bytes_transferred": random.randint(0, 10**12),
+        "effective_bytes_per_second": random.randint(0, 10**9),
+        # Fields not surfaced by the tool
+        "owner_id": str(uuid.uuid4()),
+        "sync_level": None,
+    }
+    data.update(overrides)
+    return data
+
+
+def test_globus_transfer_get_task(mock_ctx: Mock, mock_client: Mock):
+    task_data = _task_data()
+    mock_client.get_task.return_value = task_data
+
+    res = globus_transfer_get_task(task_id=task_data["task_id"], ctx=mock_ctx)
+
+    mock_client.get_task.assert_called_once_with(task_data["task_id"])
+    dumped = res.model_dump()
+    for key, value in dumped.items():
+        assert value == task_data[key], key
+    assert "owner_id" not in dumped
+    assert "sync_level" not in dumped
+
+
+def test_globus_transfer_get_task_failed(mock_ctx: Mock, mock_client: Mock):
+    fatal_error = {"code": "PERMISSION_DENIED", "description": random_string()}
+    task_data = _task_data(
+        status="FAILED",
+        nice_status=None,
+        nice_status_short_description=None,
+        fatal_error=fatal_error,
+        completion_time="2026-01-01T01:00:00+00:00",
+    )
+    mock_client.get_task.return_value = task_data
+
+    res = globus_transfer_get_task(task_id=task_data["task_id"], ctx=mock_ctx)
+
+    assert res.status == "FAILED"
+    assert res.nice_status is None
+    assert res.fatal_error is not None
+    assert res.fatal_error.code == fatal_error["code"]
+    assert res.fatal_error.description == fatal_error["description"]
+    assert res.completion_time == task_data["completion_time"]
+
+
+def test_globus_transfer_get_task_delete(mock_ctx: Mock, mock_client: Mock):
+    task_data = _task_data(
+        type="DELETE",
+        destination_endpoint_id=None,
+        destination_endpoint_display_name=None,
+    )
+    del task_data["label"]
+    mock_client.get_task.return_value = task_data
+
+    res = globus_transfer_get_task(task_id=task_data["task_id"], ctx=mock_ctx)
+
+    assert res.type == "DELETE"
+    assert res.destination_endpoint_id is None
+    assert res.destination_endpoint_display_name is None
+    assert res.label is None
+
+
+def test_globus_transfer_get_task_api_error(mock_ctx: Mock, mock_client: Mock):
+    mock_client.get_task.side_effect = GlobusAPIError(r=MagicMock())
+    with pytest.raises(ToolError, match="Failed to get task"):
+        globus_transfer_get_task(task_id=str(uuid.uuid4()), ctx=mock_ctx)
 
 
 def test_globus_transfer_list_task_events(mock_ctx: Mock, mock_client: Mock):

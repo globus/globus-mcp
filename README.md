@@ -39,6 +39,7 @@ These tools are gated by `--services transfer`.
 - `globus_transfer_search_endpoints_and_collections` - Use a filter string to search all endpoints
   and collections that are visible to the user
 - `globus_transfer_submit_task` - Submit a transfer task between two collections
+- `globus_transfer_get_task` - Get a task, including its status and progress
 - `globus_transfer_list_task_events` - Get a list of task events
 - `globus_transfer_list_directory` - List contents of a directory on a collection
 
