@@ -23,6 +23,87 @@ class TransferEvent(BaseModel):
     )
 
 
+class TransferTaskError(BaseModel):
+    code: str = Field(description="A code indicating the type of error.")
+    description: str = Field(description="A description of the error.")
+
+
+class TransferTask(BaseModel):
+    task_id: str = Field(description="ID of the task")
+    type: str = Field(description="The type of task: TRANSFER or DELETE.")
+    status: str = Field(
+        description="The status of the task: ACTIVE, INACTIVE, SUCCEEDED, or FAILED."
+    )
+    nice_status: str | None = Field(
+        default=None,
+        description=(
+            "For ACTIVE and INACTIVE tasks, a more detailed status code (e.g. OK, Queued,"
+            " PERMISSION_DENIED). Null for completed tasks."
+        ),
+    )
+    nice_status_short_description: str | None = Field(
+        default=None,
+        description="A human-readable description of nice_status.",
+    )
+    fatal_error: TransferTaskError | None = Field(
+        default=None,
+        description="The error that caused the task to fail, if the task FAILED.",
+    )
+    is_paused: bool = Field(
+        description="true if the task is paused, by a pause rule or an administrator."
+    )
+    label: str | None = Field(default=None, description="The user-supplied label for the task.")
+    source_endpoint_id: str | None = Field(default=None, description="ID of the source collection")
+    source_endpoint_display_name: str | None = Field(
+        default=None, description="Display name of the source collection"
+    )
+    destination_endpoint_id: str | None = Field(
+        default=None,
+        description="ID of the destination collection. Null for DELETE tasks.",
+    )
+    destination_endpoint_display_name: str | None = Field(
+        default=None,
+        description="Display name of the destination collection. Null for DELETE tasks.",
+    )
+    request_time: str = Field(
+        description="The date and time the task was submitted, in ISO 8601 format and UTC."
+    )
+    completion_time: str | None = Field(
+        default=None,
+        description=(
+            "The date and time the task completed, in ISO 8601 format and UTC."
+            " Null if the task has not completed."
+        ),
+    )
+    deadline: str | None = Field(
+        default=None,
+        description=(
+            "The date and time after which the task will expire if it has not completed,"
+            " in ISO 8601 format and UTC."
+        ),
+    )
+    files: int = Field(description="The total number of files in the task.")
+    directories: int = Field(description="The total number of directories in the task.")
+    files_transferred: int = Field(description="The number of files transferred so far.")
+    files_skipped: int = Field(
+        description="The number of files skipped due to sync_level or skip_source_errors."
+    )
+    subtasks_total: int = Field(description="The total number of subtasks in the task.")
+    subtasks_pending: int = Field(description="The number of subtasks not yet completed.")
+    subtasks_succeeded: int = Field(description="The number of subtasks that succeeded.")
+    subtasks_failed: int = Field(description="The number of subtasks that failed.")
+    subtasks_retrying: int = Field(
+        description="The number of subtasks that encountered an error and are being retried."
+    )
+    faults: int = Field(
+        description="The number of faults (retryable errors) the task has encountered."
+    )
+    bytes_transferred: int = Field(description="The number of bytes transferred so far.")
+    effective_bytes_per_second: int = Field(
+        description="The average transfer rate of the task, in bytes per second."
+    )
+
+
 class TransferSubmitResponse(BaseModel):
     task_id: str = Field(description="ID of the transfer task")
 

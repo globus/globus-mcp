@@ -39,7 +39,7 @@ Titles are human-readable and take the form:
 - `<Service>` is the service name as passed to `--services` (`Transfer`, `Search`, `Compute`).
 - `<Verb>` should come from a small, consistent vocabulary:
   - `List` — return many resources (`List Endpoints`, `List Task Events`)
-  - `Get` — return one known resource by ID (`Get Index`, `Get Task Status`)
+  - `Get` — return one known resource by ID (`Get Index`, `Get Task`)
   - `Search` / `Query` — filter or query a set of resources
 - Don't repeat the service in the object: `Compute: Submit Task`, not
   `Compute: Submit Compute Task`.

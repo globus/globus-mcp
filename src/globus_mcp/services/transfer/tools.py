@@ -18,6 +18,8 @@ from globus_mcp.services.transfer.schemas import (
     TransferFile,
     TransferFileList,
     TransferSubmitResponse,
+    TransferTask,
+    TransferTaskError,
 )
 from globus_mcp.tool import tool
 
@@ -167,7 +169,8 @@ def globus_transfer_submit_task(
 ) -> TransferSubmitResponse:
     """Submit a transfer task between two Globus Transfer collections.
 
-    Use globus_transfer_list_task_events to monitor the task's progress.
+    Use globus_transfer_get_task to monitor the task's status and progress, and
+    globus_transfer_list_task_events for a detailed history of its events.
     """
     client = get_transfer_client(ctx)
 
@@ -184,6 +187,63 @@ def globus_transfer_submit_task(
         raise ToolError(f"Failed to submit transfer: {e}") from e
 
     return TransferSubmitResponse(task_id=res.data["task_id"])
+
+
+@tool(
+    title="Transfer: Get Task",
+    annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
+)
+def globus_transfer_get_task(
+    task_id: Annotated[str, Field(description="ID of the task")],
+    *,
+    ctx: Context[GlobusContext],
+) -> TransferTask:
+    """Get a Globus Transfer task, including its status, source and destination, file and byte
+    counts, transfer rate, and the reason for failure if the task FAILED.
+
+    Use globus_transfer_list_task_events for a detailed history of the task's events.
+    """
+    client = get_transfer_client(ctx)
+
+    try:
+        res = client.get_task(task_id)
+    except globus_sdk.GlobusAPIError as e:
+        raise ToolError(f"Failed to get task: {e}") from e
+
+    fatal_error = res.get("fatal_error")
+    return TransferTask(
+        task_id=res["task_id"],
+        type=res["type"],
+        status=res["status"],
+        nice_status=res.get("nice_status"),
+        nice_status_short_description=res.get("nice_status_short_description"),
+        fatal_error=(
+            TransferTaskError(code=fatal_error["code"], description=fatal_error["description"])
+            if fatal_error
+            else None
+        ),
+        is_paused=res["is_paused"],
+        label=res.get("label"),
+        source_endpoint_id=res.get("source_endpoint_id"),
+        source_endpoint_display_name=res.get("source_endpoint_display_name"),
+        destination_endpoint_id=res.get("destination_endpoint_id"),
+        destination_endpoint_display_name=res.get("destination_endpoint_display_name"),
+        request_time=res["request_time"],
+        completion_time=res.get("completion_time"),
+        deadline=res.get("deadline"),
+        files=res["files"],
+        directories=res["directories"],
+        files_transferred=res["files_transferred"],
+        files_skipped=res["files_skipped"],
+        subtasks_total=res["subtasks_total"],
+        subtasks_pending=res["subtasks_pending"],
+        subtasks_succeeded=res["subtasks_succeeded"],
+        subtasks_failed=res["subtasks_failed"],
+        subtasks_retrying=res["subtasks_retrying"],
+        faults=res["faults"],
+        bytes_transferred=res["bytes_transferred"],
+        effective_bytes_per_second=res["effective_bytes_per_second"],
+    )
 
 
 @tool(
@@ -264,6 +324,7 @@ ALL_TRANSFER_TOOLS: list[Callable[..., Any]] = [
     globus_transfer_search_endpoints_and_collections,
     globus_transfer_list_endpoints_and_collections,
     globus_transfer_submit_task,
+    globus_transfer_get_task,
     globus_transfer_list_task_events,
     globus_transfer_list_directory,
 ]
