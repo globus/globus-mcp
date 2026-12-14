@@ -3,6 +3,31 @@
 The Globus [MCP](https://modelcontextprotocol.io) Server enables LLM applications to interact
 with [Globus](https://www.globus.org/) services.
 
+## About
+
+This server is a basic abstraction over the Globus platform and its service APIs (e.g.,
+Transfer, Search, Compute). Each tool is a thin wrapper around a Globus API operation. There is
+little to no extra business logic and no additional policy layer: a tool can do only what the
+authenticated Globus identity is already allowed to do. Access control is enforced by Globus
+(collection permissions, Auth policies) and by your MCP client's tool approvals.
+
+### Running Locally
+
+Running locally is the primary use case. The server is designed to run on your own machine,
+launched by a desktop MCP client (e.g. Claude Desktop, Claude Code) over stdio. By default it
+acts **as you**, using your Globus login.
+
+Restrictions:
+
+- **Login needs a local browser.** The first tool call opens a browser on the same machine
+  and completes login through a localhost callback. Headless machines, SSH sessions,
+  containers, and remote dev environments aren't supported for interactive login.
+- **You may be asked to log in again.** Refresh tokens aren't requested, so you'll log in
+  again after access tokens expire. A tool that needs additional consent (e.g. a collection
+  requiring a specific identity) triggers another browser login partway through the call.
+- **Tokens are stored locally** in the Globus SDK's default token file.
+- **Single user.** One server process serves one Globus identity.
+
 ## Supported Tools
 
 ### [Globus Transfer](https://docs.globus.org/api/transfer/)
@@ -70,7 +95,7 @@ specific services, use the `--services` command-line flag:
 ### Specifying Client Credentials
 
 If you've [registered a client application](https://docs.globus.org/api/auth/developer-guide/#register-app)
-in the [Globus web UI](https://app.globus.org/settings/developers/), you can specify the client
+in the [Globus Web Application](https://app.globus.org/settings/developers/), you can specify the client
 credentials via the `GLOBUS_CLIENT_ID` and `GLOBUS_CLIENT_SECRET` environment variables:
 
 ```json
@@ -87,6 +112,10 @@ credentials via the `GLOBUS_CLIENT_ID` and `GLOBUS_CLIENT_SECRET` environment va
   }
 }
 ```
+
+> **Note:** With client credentials set, all tools act as the client's identity rather than yours.
+> "My endpoints", "my tasks", and directory listings reflect the client, and collections must
+> grant it access directly.
 
 ## Contributing
 
