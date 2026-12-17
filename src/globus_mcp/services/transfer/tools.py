@@ -17,6 +17,7 @@ from globus_mcp.services.transfer.schemas import (
     TransferEventList,
     TransferFile,
     TransferFileList,
+    TransferItem,
     TransferSubmitResponse,
 )
 from globus_mcp.tool import tool
@@ -151,39 +152,82 @@ def globus_transfer_submit_task(
     destination_collection_id: Annotated[
         str, Field(description="ID of the destination collection")
     ],
-    source_path: Annotated[
-        str, Field(description="Path to the source directory or file of the transfer")
-    ],
-    destination_path: Annotated[
-        str,
-        Field(description="Path to the destination directory or file of the transfer"),
+    items: Annotated[
+        list[TransferItem],
+        Field(min_length=1, description="One or more files or directories to transfer."),
     ],
     label: Annotated[
         str,
         Field(description="Label for the transfer task"),
     ] = "Globus MCP Transfer",
+    sync_level: Annotated[
+        Literal["exists", "size", "mtime", "checksum"] | None,
+        Field(
+            description=(
+                "If set, skips transferring files that have not changed at the destination:"
+                " 'exists': skip if destination file is present."
+                " 'size': skip if file sizes match."
+                " 'mtime': skip if source is not newer."
+                " 'checksum': skip if checksums match (most reliable, slowest)."
+            ),
+        ),
+    ] = None,
+    verify_checksum: Annotated[
+        bool,
+        Field(
+            description=(
+                "After transfer, verify source and destination checksums match."
+                " Failed checksums trigger a retry. Adds CPU load on both endpoints."
+            ),
+        ),
+    ] = False,
+    skip_source_errors: Annotated[
+        bool,
+        Field(
+            description=(
+                "When True, silently skip source files that are missing or permission-denied"
+                " rather than failing the task. Use for large transfers over messy data catalogs."
+            ),
+        ),
+    ] = False,
     *,
     ctx: Context[GlobusContext],
 ) -> TransferSubmitResponse:
-    """Submit a transfer task between two Globus Transfer collections.
+    """Submit a transfer task to move files or folders between two Globus Transfer collections.
 
     Use globus_transfer_list_task_events to monitor the task's progress.
     """
     client = get_transfer_client(ctx)
 
     data = globus_sdk.TransferData(
+        # user configurable options
         source_endpoint=source_collection_id,
         destination_endpoint=destination_collection_id,
         label=label,
+        sync_level=sync_level if sync_level is not None else globus_sdk.MISSING,
+        verify_checksum=verify_checksum,
+        skip_source_errors=skip_source_errors,
+        # Hardcoded policies for LLM usage: make actions and failures obvious
+        encrypt_data=True,  # signoff: changes service-default, confirmed always ok
+        fail_on_quota_errors=True,  # LLM can't intervene to fix out of band
+        delete_destination_extra=False,  # don't expose to LLM: too much side effect risk
+        notify_on_succeeded=True,  # don't let the LLM control monitoring options
+        notify_on_failed=True,
+        notify_on_inactive=True,
     )
-    data.add_item(source_path=source_path, destination_path=destination_path)
+    for item in items:
+        data.add_item(
+            source_path=item.source_path,
+            destination_path=item.destination_path,
+            recursive=item.recursive if item.recursive is not None else globus_sdk.MISSING,
+        )
 
     try:
         res = _handle_gare(client.submit_transfer, data)
     except globus_sdk.GlobusAPIError as e:
         raise ToolError(f"Failed to submit transfer: {e}") from e
 
-    return TransferSubmitResponse(task_id=res.data["task_id"])
+    return TransferSubmitResponse.model_validate(res.data)
 
 
 @tool(

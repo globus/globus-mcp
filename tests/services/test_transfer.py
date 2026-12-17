@@ -1,11 +1,17 @@
 import random
 import uuid
 from http import HTTPStatus
-from typing import Any
+from typing import Any, Literal
 from unittest.mock import MagicMock, Mock, patch
 
 import pytest
-from globus_sdk import GlobusAPIError, IterableTransferResponse, TransferClient, TransferData
+from globus_sdk import (
+    MISSING,
+    GlobusAPIError,
+    IterableTransferResponse,
+    TransferClient,
+    TransferData,
+)
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
@@ -13,6 +19,7 @@ from globus_mcp.context import GlobusContext
 from globus_mcp.server import service_registry
 from globus_mcp.services.transfer.client import get_transfer_client
 from globus_mcp.services.transfer.registry import register_transfer
+from globus_mcp.services.transfer.schemas import TransferItem
 from globus_mcp.services.transfer.tools import (
     ALL_TRANSFER_TOOLS,
     _format_search_response,
@@ -245,6 +252,32 @@ def test_globus_transfer_search_endpoints_and_collections_api_error(
         )
 
 
+def _expected_transfer_data(
+    source_collection_id: str,
+    destination_collection_id: str,
+    label: str = "Globus MCP Transfer",
+    *,
+    sync_level: Literal["exists", "size", "mtime", "checksum"] | None = None,
+    verify_checksum: bool = False,
+    skip_source_errors: bool = False,
+) -> TransferData:
+    # Hardcoded policies are spelled out here on purpose: changing them should break a test
+    return TransferData(
+        source_endpoint=source_collection_id,
+        destination_endpoint=destination_collection_id,
+        label=label,
+        sync_level=sync_level if sync_level is not None else MISSING,
+        verify_checksum=verify_checksum,
+        skip_source_errors=skip_source_errors,
+        encrypt_data=True,
+        fail_on_quota_errors=True,
+        delete_destination_extra=False,
+        notify_on_succeeded=True,
+        notify_on_failed=True,
+        notify_on_inactive=True,
+    )
+
+
 def test_globus_transfer_submit_task(mock_ctx: Mock, mock_client: Mock, mock_handle_gare: Mock):
     source_collection_id = str(uuid.uuid4())
     destination_collection_id = str(uuid.uuid4())
@@ -253,25 +286,58 @@ def test_globus_transfer_submit_task(mock_ctx: Mock, mock_client: Mock, mock_han
     label = random_string()
     task_id = str(uuid.uuid4())
 
-    transfer_data = TransferData(
-        source_endpoint=source_collection_id,
-        destination_endpoint=destination_collection_id,
-        label=label,
-    )
-    transfer_data.add_item(source_path=source_path, destination_path=destination_path)
+    expected_data = _expected_transfer_data(source_collection_id, destination_collection_id, label)
+    expected_data.add_item(source_path=source_path, destination_path=destination_path)
 
     mock_handle_gare.return_value = Mock(data={"task_id": task_id})
 
     res = globus_transfer_submit_task(
         source_collection_id=source_collection_id,
         destination_collection_id=destination_collection_id,
-        source_path=source_path,
-        destination_path=destination_path,
+        items=[TransferItem(source_path=source_path, destination_path=destination_path)],
         label=label,
         ctx=mock_ctx,
     )
 
-    mock_handle_gare.assert_called_once_with(mock_client.submit_transfer, transfer_data)
+    mock_handle_gare.assert_called_once_with(mock_client.submit_transfer, expected_data)
+    assert res.task_id == task_id
+
+
+def test_globus_transfer_submit_task_multiple_items_with_options(
+    mock_ctx: Mock, mock_client: Mock, mock_handle_gare: Mock
+):
+    source_collection_id = str(uuid.uuid4())
+    destination_collection_id = str(uuid.uuid4())
+    task_id = str(uuid.uuid4())
+    file_src, file_dst = random_string(), random_string()
+    dir_src, dir_dst = random_string(), random_string()
+
+    expected_data = _expected_transfer_data(
+        source_collection_id,
+        destination_collection_id,
+        sync_level="mtime",
+        verify_checksum=True,
+        skip_source_errors=True,
+    )
+    expected_data.add_item(source_path=file_src, destination_path=file_dst)
+    expected_data.add_item(source_path=dir_src, destination_path=dir_dst, recursive=True)
+
+    mock_handle_gare.return_value = Mock(data={"task_id": task_id})
+
+    res = globus_transfer_submit_task(
+        source_collection_id=source_collection_id,
+        destination_collection_id=destination_collection_id,
+        items=[
+            TransferItem(source_path=file_src, destination_path=file_dst),
+            TransferItem(source_path=dir_src, destination_path=dir_dst, recursive=True),
+        ],
+        sync_level="mtime",
+        verify_checksum=True,
+        skip_source_errors=True,
+        ctx=mock_ctx,
+    )
+
+    mock_handle_gare.assert_called_once_with(mock_client.submit_transfer, expected_data)
     assert res.task_id == task_id
 
 
@@ -283,9 +349,7 @@ def test_globus_transfer_submit_task_api_error(
         globus_transfer_submit_task(
             source_collection_id=str(uuid.uuid4()),
             destination_collection_id=str(uuid.uuid4()),
-            source_path=random_string(),
-            destination_path=random_string(),
-            label=random_string(),
+            items=[TransferItem(source_path=random_string(), destination_path=random_string())],
             ctx=mock_ctx,
         )
 

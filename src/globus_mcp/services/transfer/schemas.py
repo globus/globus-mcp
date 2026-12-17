@@ -23,6 +23,18 @@ class TransferEvent(BaseModel):
     )
 
 
+class TransferItem(BaseModel):
+    source_path: str = Field(description="Path to the source file or directory")
+    destination_path: str = Field(description="Path to the destination file or directory")
+    recursive: bool | None = Field(
+        default=None,
+        description=(
+            "Set to True when transferring a directory; omit or leave None for individual files."
+            " (SDK default: None, treated as non-recursive by the Transfer service.)"
+        ),
+    )
+
+
 class TransferSubmitResponse(BaseModel):
     task_id: str = Field(description="ID of the transfer task")
 
