@@ -30,6 +30,9 @@ Restrictions:
 
 ## Supported Tools
 
+### [Globus Auth](https://docs.globus.org/api/auth/)
+- `globus_auth_userinfo` - Identify the current logged-in user. (always enabled)
+
 ### [Globus Transfer](https://docs.globus.org/api/transfer/)
 
 These tools are gated by `--services transfer`.
